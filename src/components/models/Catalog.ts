@@ -1,6 +1,6 @@
 import { IProduct } from '../../types';
 
-// Модель каталога: хранит все товары и товар для подробного просмотра
+// хранит все товары и товар для просмотра
 export class Catalog {
   private products: IProduct[] = [];
   private selectedProduct: IProduct | null = null;

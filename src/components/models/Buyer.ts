@@ -1,6 +1,6 @@
 import { IBuyer, IErrors, TPayment } from '../../types';
 
-// Модель покупателя: хранит данные для заказа и проверяет их
+// хранит данные для заказа и проверяет их
 export class Buyer {
   private payment: TPayment = '';
   private address: string = '';

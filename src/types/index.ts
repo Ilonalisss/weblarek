@@ -5,10 +5,10 @@ export interface IApi {
   post<T extends object>(uri: string, data: object, method?: ApiPostMethods): Promise<T>;
 }
 
-// Способ оплаты. Пустая строка значит, что оплата ещё не выбрана
+// способ оплаты
 export type TPayment = 'card' | 'cash' | '';
 
-// Товар
+// товар
 export interface IProduct {
   id: string;
   description: string;
@@ -18,7 +18,7 @@ export interface IProduct {
   price: number | null;
 }
 
-// Данные покупателя
+// покупатель
 export interface IBuyer {
   payment: TPayment;
   email: string;
@@ -26,7 +26,7 @@ export interface IBuyer {
   address: string;
 }
 
-// Ошибки валидации: есть только у незаполненных полей
+// ошибки валидации
 export interface IErrors {
   payment?: string;
   email?: string;
@@ -34,25 +34,25 @@ export interface IErrors {
   address?: string;
 }
 
-// Ответ сервера на GET /product/
+
 export interface IProductsResponse {
   total: number;
   items: IProduct[];
 }
 
-// Данные заказа для POST /order/
+// данные заказа
 export interface IOrderRequest extends IBuyer {
   total: number;
   items: string[];
 }
 
-// Ответ сервера на POST /order/
+
 export interface IOrderResponse {
   id: string;
   total: number;
 }
 
-// Что должен уметь класс для работы с сервером
+
 export interface ILarekApi {
   getProducts(): Promise<IProductsResponse>;
   postOrder(order: IOrderRequest): Promise<IOrderResponse>;

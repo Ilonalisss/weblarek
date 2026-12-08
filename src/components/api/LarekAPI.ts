@@ -1,6 +1,5 @@
 import { IApi, ILarekApi, IOrderRequest, IOrderResponse, IProductsResponse } from '../../types';
 
-// Класс для работы с сервером. Api передаётся в конструктор (композиция)
 export class LarekAPI implements ILarekApi {
   private api: IApi;
 
