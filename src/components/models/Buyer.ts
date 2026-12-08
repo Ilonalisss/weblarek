@@ -1,112 +1,60 @@
-import { IBuyer, TPayment, IErrors } from '../../types/index';
-import { EventEmitter } from "../base/Events";
+import { IBuyer, IErrors, TPayment } from '../../types';
 
-export class Buyer extends EventEmitter {
-  protected  payment: TPayment = 'card';
-  protected  email: string = '';
-  protected  phone: string = '';
-  protected  address: string = '';
+// Модель покупателя: хранит данные для заказа и проверяет их
+export class Buyer {
+  private payment: TPayment = '';
+  private address: string = '';
+  private email: string = '';
+  private phone: string = '';
 
-  setBuyerData(data: Partial<IBuyer>): void {
-    if (data.payment !== undefined) {
-      this.payment = data.payment;
-    }
-    if (data.email !== undefined) {
-      this.email = data.email;
-    }
-    if (data.phone !== undefined) {
-      this.phone = data.phone;
-    }
-    if (data.address !== undefined) {
-      this.address = data.address;
-    }
-    this.validateBuyerData();
+  setPayment(payment: TPayment): void {
+    this.payment = payment;
   }
 
-  setBuyerPayment(value: TPayment) { 
-    this.payment = value;
-    this.validateBuyerData();
+  setAddress(address: string): void {
+    this.address = address;
   }
 
-  setBuyerEmail(value: string) {
-    this.email = value;
-    this.validateBuyerData();
+  setEmail(email: string): void {
+    this.email = email;
   }
 
-  setBuyerPhone(value: string) {
-    this.phone = value;
-    this.validateBuyerData();
-  }
-
-  setBuyerAddress(value: string) {
-    this.address = value;
-    this.validateBuyerData();
+  setPhone(phone: string): void {
+    this.phone = phone;
   }
 
   getBuyerData(): IBuyer {
     return {
       payment: this.payment,
+      address: this.address,
       email: this.email,
       phone: this.phone,
-      address: this.address,
     };
   }
 
-  clear(): void {
+  clearBuyerData(): void {
     this.payment = '';
+    this.address = '';
     this.email = '';
     this.phone = '';
-    this.address = '';
-    this.validateBuyerData();
   }
 
-  validateBuyerData(): void {
+  validate(): IErrors {
     const errors: IErrors = {};
-    
-    if (!this.payment) {
-      errors.payment = 'Не выбран вид оплаты';
-    } 
 
-    if (!this.email || this.email.trim() === '') {
+    if (this.payment === '') {
+      errors.payment = 'Не выбран вид оплаты';
+    }
+    if (this.address === '') {
+      errors.address = 'Укажите адрес доставки';
+    }
+    if (this.email === '') {
       errors.email = 'Укажите email';
     }
-
-    if(!this.phone || this.phone.trim() === '') {
-      errors.phone = 'Укажите номер телефона';
-    }
-
-    if(!this.address || this.address.trim() === '') {
-      errors.address = 'Укажите адрес доставки';
-    }
-    this.emit('form:errors', errors);
-  }
-
-  validateOrder(): IErrors {
-    const errors: IErrors = {};
-    
-    if (!this.payment) {
-      errors.payment = 'Не выбран вид оплаты';
-    }
-
-    if (!this.address || this.address.trim() === '') {
-      errors.address = 'Укажите адрес доставки';
+    if (this.phone === '') {
+      errors.phone = 'Укажите телефон';
     }
 
     return errors;
   }
-
-  validateContacts(): IErrors {
-    const errors: IErrors = {};
-    
-    if (!this.email || this.email.trim() === '') {
-      errors.email = 'Укажите email';
-    }
-
-    if (!this.phone || this.phone.trim() === '') {
-      errors.phone = 'Укажите номер телефона';
-    }
-
-    return errors;
-  }
-
 }

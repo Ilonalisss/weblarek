@@ -1,37 +1,45 @@
-import { IProduct } from '../../types/index';
-import { EventEmitter } from "../base/Events";
+import { IProduct } from '../../types';
 
-export class Cart extends EventEmitter {
-  protected  productsList: IProduct [] = [];
+// Модель корзины: хранит товары, выбранные покупателем
+export class Cart {
+  private products: IProduct[] = [];
 
-  getProductsList(): IProduct [] {
-    return this.productsList;
+  getProducts(): IProduct[] {
+    return this.products;
   }
 
   addProduct(product: IProduct): void {
-    this.productsList.push(product);
-    this.emit('basket:changed');
+    this.products.push(product);
   }
 
   removeProduct(product: IProduct): void {
-    this.productsList = this.productsList.filter(p => p.id !== product.id);
-    this.emit('basket:changed');
+    this.products = this.products.filter((item) => item.id !== product.id);
   }
 
   clearCart(): void {
-    this.productsList = [];
-    this.emit('basket:changed');
+    this.products = [];
   }
 
   getTotalPrice(): number {
-    return this.productsList.reduce((sum, product) => sum + (product.price ?? 0), 0);
+    let total = 0;
+    for (const product of this.products) {
+      if (product.price !== null) {
+        total = total + product.price;
+      }
+    }
+    return total;
   }
 
-  getTotalProducts(): number {
-    return this.productsList.length;
+  getTotalCount(): number {
+    return this.products.length;
   }
 
   hasProduct(id: string): boolean {
-    return this.productsList.some(product => product.id === id);
+    for (const product of this.products) {
+      if (product.id === id) {
+        return true;
+      }
+    }
+    return false;
   }
 }

@@ -1,37 +1,29 @@
-import { IProduct } from '../../types/index';
-import { EventEmitter } from "../base/Events";
+import { IProduct } from '../../types';
 
-export class Catalog extends EventEmitter {
-  protected productsList: IProduct[] = [];
-  protected selectedProduct: IProduct | null = null;
+// Модель каталога: хранит все товары и товар для подробного просмотра
+export class Catalog {
+  private products: IProduct[] = [];
+  private selectedProduct: IProduct | null = null;
 
-  /**
- * Сохранение массива товаров
- */
-  setProductsList(products: IProduct[]): void {
-    this.productsList = products;
-    this.emit('catalog:changed', { 
-      count: this.productsList.length,
-      products: this.productsList 
-    });
-  }
-  /**
- * Получение массива товаров
- */
-  getProductsList(): IProduct[] {
-    return this.productsList;
+  setProducts(products: IProduct[]): void {
+    this.products = products;
   }
 
-  getProductById(id: string): IProduct | null {
-    return this.productsList.find(product => product.id === id) || null;
+  getProducts(): IProduct[] {
+    return this.products;
   }
 
-  selectProduct(product: IProduct): void {
+  getProductById(id: string): IProduct | undefined {
+    for (const product of this.products) {
+      if (product.id === id) {
+        return product;
+      }
+    }
+    return undefined;
+  }
+
+  setSelectedProduct(product: IProduct): void {
     this.selectedProduct = product;
-    this.emit('product:selected', { 
-      product: this.selectedProduct,
-      id: product.id 
-    });
   }
 
   getSelectedProduct(): IProduct | null {

@@ -1,105 +1,79 @@
 import './scss/styles.scss';
-import { Buyer } from './components/models/Buyer';
-import { Cart } from './components/models/Cart';
-import { Catalog } from './components/models/Catalog';
-import { LarekAPI } from './components/models/LarekAPI';
+
 import { Api } from './components/base/Api';
-import { API_URL } from './utils/constants';
+import { LarekAPI } from './components/api/LarekAPI';
+import { Catalog } from './components/models/Catalog';
+import { Cart } from './components/models/Cart';
+import { Buyer } from './components/models/Buyer';
 import { apiProducts } from './utils/data';
+import { API_URL } from './utils/constants';
 
-
-console.log('\n Тестирование Catalog');
 const catalog = new Catalog();
-
-catalog.on('catalog:changed', (data) => {
-  console.log('Каталог изменился', data);
-});
-
-catalog.setProductsList(apiProducts.items);
-console.log('Товары в каталоге:', catalog.getProductsList());
-
-const firstProduct = catalog.getProductsList()[0];
-if (firstProduct) {
-  console.log('Товар по ID:', catalog.getProductById(firstProduct.id));
-  
-  catalog.selectProduct(firstProduct);
-  console.log('Выбранный товар:', catalog.getSelectedProduct());
-}
-
-console.log('\n Тестирование Cart');
 const cart = new Cart();
-
-cart.on('basket:changed', (data) => {
-  console.log('Корзина изменилась', data);
-});
-
-const product1 = catalog.getProductsList()[0];
-const product2 = catalog.getProductsList()[1];
-
-if (product1) {
-  cart.addProduct(product1);
-  console.log(`Добавлен: ${product1.title}`);
-}
-
-if (product2) {
-  cart.addProduct(product2);
-  console.log(`Добавлен: ${product2.title}`);
-}
-
-console.log('Товары в корзине:', cart.getProductsList());
-console.log('Количество:', cart.getTotalProducts());
-console.log('Общая стоимость:', cart.getTotalPrice());
-console.log('Есть product1?', cart.hasProduct(product1?.id || ''));
-
-if (product1) {
-  cart.removeProduct(product1);
-  console.log('После удаления:', cart.getProductsList());
-}
-
-cart.clearCart();
-console.log('После очистки:', cart.getProductsList());
-
-
-console.log('\n Тестирование Buyer');
 const buyer = new Buyer();
-
-buyer.on('form:errors', (errors) => {
-  console.log('Ошибки валидации:', errors);
-});
-
-buyer.setBuyerPayment('card');
-buyer.setBuyerAddress('ул. , д.');
-buyer.setBuyerEmail('@mail.ru');
-buyer.setBuyerPhone('+7999999999');
-
-console.log('Все данные покупателя:', buyer.getBuyerData());
-
-console.log('Валидация заказа (оплата+адрес):', buyer.validateOrder());
-console.log('Валидация контактов (email+телефон):', buyer.validateContacts());
-
-buyer.clear();
-console.log('После очистки:', buyer.getBuyerData());
-
-
 const api = new Api(API_URL);
 const larekApi = new LarekAPI(api);
 
-console.log('\n Загрузка товаров с сервера ');
-larekApi.getProducts()
-  .then(products => {
-    console.log('Товары получены с сервера:', products);
-    
-    catalog.setProductsList(products);
-    console.log('Товары сохранены в каталог');
-    console.log('Первый товар:', catalog.getProductsList()[0]);
-    
+// ---------- Catalog ----------
+console.log('=== Проверка Catalog ===');
 
-    if (products.length > 0) {
-      cart.addProduct(products[0]);
-      console.log('Товар добавлен в корзину');
-      console.log('Товары в корзине:', cart.getProductsList());
-    }
+catalog.setProducts(apiProducts.items);
+console.log('Массив товаров из каталога:', catalog.getProducts());
+
+const firstProduct = catalog.getProducts()[0];
+const secondProduct = catalog.getProducts()[1];
+
+console.log('Товар по id:', catalog.getProductById(firstProduct.id));
+console.log('Товар по несуществующему id:', catalog.getProductById('нет-такого-id'));
+
+catalog.setSelectedProduct(firstProduct);
+console.log('Товар для подробного просмотра:', catalog.getSelectedProduct());
+
+// ---------- Cart ----------
+console.log('=== Проверка Cart ===');
+
+cart.addProduct(firstProduct);
+cart.addProduct(secondProduct);
+console.log('Товары в корзине после добавления:', cart.getProducts());
+console.log('Количество товаров в корзине:', cart.getTotalCount());
+console.log('Общая стоимость корзины:', cart.getTotalPrice());
+console.log('Первый товар есть в корзине:', cart.hasProduct(firstProduct.id));
+
+cart.removeProduct(firstProduct);
+console.log('Товары в корзине после удаления:', cart.getProducts());
+console.log('Первый товар есть в корзине после удаления:', cart.hasProduct(firstProduct.id));
+
+cart.clearCart();
+console.log('Товары в корзине после очистки:', cart.getProducts());
+
+// ---------- Buyer ----------
+console.log('=== Проверка Buyer ===');
+
+console.log('Ошибки при пустых данных:', buyer.validate());
+
+buyer.setAddress('Москва, ул. Ленина, 1');
+console.log('Данные после сохранения только адреса:', buyer.getBuyerData());
+console.log('Ошибки, когда заполнен только адрес:', buyer.validate());
+
+buyer.setPayment('card');
+buyer.setEmail('test@mail.ru');
+buyer.setPhone('+79991112233');
+console.log('Все данные покупателя:', buyer.getBuyerData());
+console.log('Ошибки при полностью заполненных данных:', buyer.validate());
+
+buyer.clearBuyerData();
+console.log('Данные покупателя после очистки:', buyer.getBuyerData());
+
+// ---------- Сервер ----------
+console.log('=== Запрос товаров с сервера ===');
+
+larekApi
+  .getProducts()
+  .then((response) => {
+    console.log('Объект, полученный с сервера:', response);
+    catalog.setProducts(response.items);
+    console.log('Каталог после сохранения товаров с сервера:', catalog.getProducts());
   })
-  .catch(error => {
-    console.error('Ошибка загрузки:', error);
+  .catch((error) => {
+    console.error('Ошибка при получении товаров:', error);
   });
